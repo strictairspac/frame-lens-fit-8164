@@ -48,6 +48,7 @@ docker compose up --build -d
 
 默认 Compose 端口为 19817，健康检查为 `/healthz`。本地可运行 `python3 -m app serve --seed`。
 可用接口见 [HTTP 字段](docs/http.md)，上线与回滚规则见 [变更发布](docs/releases.md)。
+评审命令 `python3 -m app review examples/review.json` 按 batch 幂等对照两个代次的逐问题选中率。
 
 ## 目录结构
 
@@ -65,6 +66,7 @@ app/                  Python 应用入口、命令和 HTTP 服务
   search.py           请求读取固定代次并分发给领域引擎
   mutations.py        在同一事务内执行领域操作和重新发布
   feedback.py        曝光与反馈登记
+  review.py          逐问题双口径评审、批次幂等落库
   journal.py         幂等回执和审计事件
   domain/            本业务查询、写入规则与演示数据
     contracts.py    项目约定、演示数据和可用操作

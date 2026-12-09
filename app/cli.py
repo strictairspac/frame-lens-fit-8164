@@ -58,6 +58,8 @@ def command_handler(args, service, actor):
         return service.preview(actor, body)
     if command == "feedback":
         return service.add_feedback(actor, body)
+    if command == "review":
+        return service.review(actor, body)
     return service.edit(actor, command, body, args.key)
 
 

@@ -5,7 +5,7 @@ import sys
 from threading import Thread
 
 from app.access import Actor
-from app.domain.contracts import DEMOS, PROFILE
+from app.domain.contracts import DEMOS, POLICY, PROFILE
 from app.http_api import create_server
 from tests.support import CatalogCase, VIEWER, nonempty_example
 
@@ -73,6 +73,21 @@ class HttpTests(CatalogCase):
         status, _, _ = self.request("GET", "/v1/audit?after=1&after=2", PUBLISH_TOKEN)
         self.assertEqual(status, 400)
 
+    def test_review_submit_and_fetch_roundtrip(self):
+        publisher = Actor("http-publisher", "publisher")
+        staged = self.catalog.edit(publisher, "stage", {"policy": {**POLICY, "marker": 1}}, "stage-1")
+        second = self.catalog.edit(publisher, "publish",
+                                   {"revision": staged["revision"], "expected_generation": self.generation},
+                                   "publish-1")["generation"]
+        body = {"batch": "weekly", "base_generation": self.generation, "candidate_generation": second}
+        self.assertEqual(self.request("POST", "/v1/review", VIEW_TOKEN, body)[0], 403)
+        status, _, report = self.request("POST", "/v1/review", PUBLISH_TOKEN, body)
+        self.assertEqual(status, 200)
+        self.assertEqual(report["verdict"], "insufficient_data")
+        self.assertEqual(self.request("POST", "/v1/review", PUBLISH_TOKEN, body)[2], report)
+        self.assertEqual(self.request("GET", "/v1/review?batch=weekly", PUBLISH_TOKEN)[2], report)
+        self.assertEqual(self.request("GET", "/v1/review?batch=unknown", PUBLISH_TOKEN)[0], 404)
+
 
 class CliTests(CatalogCase):
     def run_cli(self, *args, input_json=None):
@@ -97,3 +112,15 @@ class CliTests(CatalogCase):
         denied = self.run_cli("--role", "viewer", "audit")
         self.assertEqual(denied.returncode, 2)
         self.assertIn("error", json.loads(denied.stderr))
+
+    def test_cli_review_is_idempotent_per_batch(self):
+        generation = json.loads(self.run_cli("seed").stdout)["generation"]
+        staged = json.loads(self.run_cli("stage", "-", "--key", "s1",
+                                         input_json={"policy": {**POLICY, "marker": 1}}).stdout)
+        second = json.loads(self.run_cli("publish", "-", "--key", "p1",
+                                         input_json={"revision": staged["revision"],
+                                                     "expected_generation": generation}).stdout)["generation"]
+        batch = {"batch": "weekly", "base_generation": generation, "candidate_generation": second}
+        first = self.run_cli("review", "-", input_json=batch)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(json.loads(first.stdout), json.loads(self.run_cli("review", "-", input_json=batch).stdout))

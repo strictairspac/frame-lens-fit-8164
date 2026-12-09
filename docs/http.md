@@ -19,6 +19,9 @@
 | POST | /v1/operate | command、payload、expected_generation |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
+| POST | /v1/review | batch、base_generation、candidate_generation，按问题对照两个代次 |
+| GET | /v1/review | batch，读回该批已落库的唯一评审结果 |
 
 变更请求需指定 Idempotency-Key。同账号使用相同键重放内容会读回原结果。换内容须换键。
+评审以 batch 为幂等键：同批同内容重放读回原结果，同批换内容返回 409，无需 Idempotency-Key。
 输入错误、未授权、版本冲突分别返回 400、401/403、409。错误响应带 error 和 message。

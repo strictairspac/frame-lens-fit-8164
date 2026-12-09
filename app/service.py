@@ -1,9 +1,9 @@
-from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases
+from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases, review
 from app.access import Actor
 from app.db import Store
 from app.domain.contracts import COMMANDS, DEMOS, OTHER_POLICY, POLICY, PROFILE, RECORDS
 from app.errors import BusinessError
-from app.jsoncodec import integer, object_value
+from app.jsoncodec import dump, integer, object_value
 import platform
 from app.mutations import operate
 from app.search import live_search
@@ -48,7 +48,8 @@ class CatalogService:
         with self.store.transaction(write=observe) as db:
             result = live_search(db, query, actor)
             if observe:
-                result["impression_id"] = feedback.expose(db, actor.name, result["generation"], result)
+                result["impression_id"] = feedback.expose(db, actor.name, result["generation"],
+                                                          result, dump(query))
             return result
 
     def preview(self, actor, payload):
@@ -70,6 +71,16 @@ class CatalogService:
         actor.require("audit")
         with self.store.transaction() as db:
             return observability.measurements(db, generation)
+
+    def review(self, actor, payload):
+        actor.require("audit")
+        with self.store.transaction(write=True) as db:
+            return review.submit(db, actor.name, object_value(payload))
+
+    def stored_review(self, actor, batch):
+        actor.require("audit")
+        with self.store.transaction() as db:
+            return review.stored(db, batch)
 
     def add_feedback(self, actor, payload):
         actor.require("feedback")
