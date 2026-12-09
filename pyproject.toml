@@ -1,0 +1,9 @@
+[project]
+name = "xuzhe-118-frame-lens-fit"
+version = "1.0.0"
+requires-python = "==3.11.2"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

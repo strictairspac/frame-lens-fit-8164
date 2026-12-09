@@ -1,0 +1,161 @@
+{
+  "modules": [
+    {
+      "name": "终端与 HTTP 接入",
+      "paths": [
+        "app/__main__.py",
+        "app/access.py",
+        "app/cli.py",
+        "app/cli_args.py",
+        "app/errors.py",
+        "app/http_api.py",
+        "app/jsoncodec.py",
+        "app/protocol.py"
+      ],
+      "tests": [
+        "tests/test_entry_points.py::HttpTests.test_health_is_public_profile_is_protected",
+        "tests/test_entry_points.py::HttpTests.test_auth_role_gates_edit_and_audit",
+        "tests/test_entry_points.py::HttpTests.test_live_query_and_structured_validation",
+        "tests/test_entry_points.py::HttpTests.test_invalid_content_type_and_duplicate_url_parameter",
+        "tests/test_entry_points.py::CliTests.test_cli_demo_seeds_and_returns_structured_case_results",
+        "tests/test_entry_points.py::CliTests.test_cli_reads_stdin_and_returns_json_errors"
+      ]
+    },
+    {
+      "name": "草稿导入与存储",
+      "paths": [
+        "app/inventory.py",
+        "app/db.py",
+        "app/schema.py"
+      ],
+      "tests": [
+        "tests/test_ingest.py::IngestTests.test_newer_sequence_updates_and_old_sequence_is_stale",
+        "tests/test_ingest.py::IngestTests.test_semantically_identical_record_is_duplicate",
+        "tests/test_ingest.py::IngestTests.test_conflicting_same_sequence_rolls_entire_batch_back",
+        "tests/test_ingest.py::IngestTests.test_tombstone_hides_record_and_stale_write_does_not_restore",
+        "tests/test_ingest.py::IngestTests.test_rejects_record_id_mismatch_and_bool_sequence"
+      ]
+    },
+    {
+      "name": "发布、索引快照与游标",
+      "paths": [
+        "app/releases.py",
+        "app/postings.py",
+        "app/deltas.py"
+      ],
+      "tests": [
+        "tests/test_releases.py::ReleaseTests.test_ingested_draft_does_not_change_published_search",
+        "tests/test_releases.py::ReleaseTests.test_publish_compare_and_swap_and_noop_generation",
+        "tests/test_releases.py::ReleaseTests.test_rollback_preserves_current_withdrawals_and_record_values",
+        "tests/test_releases.py::ReleaseTests.test_publication_checksum_detects_storage_divergence",
+        "tests/test_releases.py::ReleaseTests.test_republication_indexes_the_mutated_document_only_for_new_release",
+        "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes",
+        "tests/test_deltas.py::DeltaTests.test_page_exposes_sequences_and_tombstones",
+        "tests/test_deltas.py::DeltaTests.test_draft_ahead_is_reset_after_publish",
+        "tests/test_deltas.py::DeltaTests.test_bad_cursor_and_limit_fail_structurally",
+        "tests/test_deltas.py::DeltaTests.test_viewer_cannot_read_draft_metadata",
+        "tests/test_deltas.py::DeltaTests.test_rollback_requires_explicit_existing_target"
+      ]
+    },
+    {
+      "name": "策略校验与版本切换",
+      "paths": [
+        "app/policies.py",
+        "app/release_checks.py",
+        "app/mutations.py"
+      ],
+      "tests": [
+        "tests/test_policy.py::PolicyTests.test_preview_can_be_compared_with_measured_live_state",
+        "tests/test_policy.py::PolicyTests.test_editor_can_stage_but_cannot_publish",
+        "tests/test_policy.py::PolicyTests.test_invalid_preview_examples_rejected",
+        "tests/test_policy.py::PolicyTests.test_draft_change_after_preview_blocks_cas_publish",
+        "tests/test_policy.py::PolicyTests.test_policy_content_deduplicates_replays",
+        "tests/test_policy.py::PolicyTests.test_preview_checksum_binds_example_set_and_publishes_matching_case",
+        "tests/test_policy.py::PolicyTests.test_strict_example_checked_before_release",
+        "tests/test_policy.py::PolicyTests.test_workflow_cannot_accidentally_promote_a_pending_draft",
+        "tests/test_releases.py::ReleaseTests.test_ingested_draft_does_not_change_published_search",
+        "tests/test_releases.py::ReleaseTests.test_publish_compare_and_swap_and_noop_generation",
+        "tests/test_releases.py::ReleaseTests.test_rollback_preserves_current_withdrawals_and_record_values",
+        "tests/test_releases.py::ReleaseTests.test_publication_checksum_detects_storage_divergence",
+        "tests/test_releases.py::ReleaseTests.test_republication_indexes_the_mutated_document_only_for_new_release"
+      ]
+    },
+    {
+      "name": "曝光、反馈与审计",
+      "paths": [
+        "app/feedback.py",
+        "app/journal.py",
+        "app/observability.py"
+      ],
+      "tests": [
+        "tests/test_feedback.py::FeedbackAndRetryTests.test_duplicate_feedback_is_counted_once",
+        "tests/test_feedback.py::FeedbackAndRetryTests.test_feedback_rejects_cross_actor_and_nonexposed_item",
+        "tests/test_feedback.py::FeedbackAndRetryTests.test_feedback_attribution_survives_new_release",
+        "tests/test_feedback.py::FeedbackAndRetryTests.test_retry_key_cannot_be_used_for_different_content",
+        "tests/test_feedback.py::FeedbackAndRetryTests.test_concurrent_identical_retries_share_response_and_one_audit_event",
+        "tests/test_feedback.py::FeedbackAndRetryTests.test_concurrent_publish_only_one_wins_expected_generation"
+      ]
+    },
+    {
+      "name": "领域检索与履约",
+      "paths": [
+        "app/service.py",
+        "app/search.py",
+        "app/domain/contracts.py",
+        "app/domain/engine.py",
+        "app/domain/geometry.py",
+        "app/domain/workflow.py"
+      ],
+      "tests": [
+        "tests/test_domain.py::OpticalTests.test_rounding_requires_enough_material_for_both_eyes",
+        "tests/test_domain.py::OpticalTests.test_positive_cylinder_is_transposed_on_stock_comparison",
+        "tests/test_domain.py::OpticalTests.test_fitting_height_keeps_minimum_top_and_bottom_clearance",
+        "tests/test_domain.py::OpticalTests.test_pair_cannot_mix_stores_or_count_single_lens_as_a_pair",
+        "tests/test_domain.py::OpticalTests.test_sparse_count_changes_ranking_but_keeps_other_revision",
+        "tests/test_domain.py::OpticalTests.test_duplicate_or_cross_store_inventory_update_rejected",
+        "tests/test_domain.py::OpticalTests.test_holds_consume_lenses_in_pairs_and_cancel_restores_them",
+        "tests/test_domain.py::OpticalTests.test_inventory_shortage_is_reported_against_existing_reservations",
+        "tests/test_domain.py::OpticalTests.test_hold_count_version_checks_both_components",
+        "tests/test_domain.py::OpticalTests.test_degenerate_or_non_grid_prescription_is_not_silently_coerced"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "risk": "相同序号描述不同内容会导致部分批次提交",
+      "test": "tests/test_ingest.py::IngestTests.test_conflicting_same_sequence_rolls_entire_batch_back"
+    },
+    {
+      "risk": "旧写入可能让被撤回记录再次出现",
+      "test": "tests/test_ingest.py::IngestTests.test_tombstone_hides_record_and_stale_write_does_not_restore"
+    },
+    {
+      "risk": "草稿预览后有并行写入导致实发和预检版本不符",
+      "test": "tests/test_policy.py::PolicyTests.test_draft_change_after_preview_blocks_cas_publish"
+    },
+    {
+      "risk": "发布快照损坏导致读取与版本证明不一致",
+      "test": "tests/test_releases.py::ReleaseTests.test_publication_checksum_detects_storage_divergence"
+    },
+    {
+      "risk": "历史回滚会重新暴露最新已撤回的条目",
+      "test": "tests/test_releases.py::ReleaseTests.test_rollback_preserves_current_withdrawals_and_record_values"
+    },
+    {
+      "risk": "未曝光条目或其他账号注入成效信号",
+      "test": "tests/test_feedback.py::FeedbackAndRetryTests.test_feedback_rejects_cross_actor_and_nonexposed_item"
+    },
+    {
+      "risk": "并行重试会重复提交同一个业务变化",
+      "test": "tests/test_feedback.py::FeedbackAndRetryTests.test_concurrent_identical_retries_share_response_and_one_audit_event"
+    },
+    {
+      "risk": "业务操作意外上线其他操作员的在审草稿",
+      "test": "tests/test_policy.py::PolicyTests.test_workflow_cannot_accidentally_promote_a_pending_draft"
+    },
+    {
+      "risk": "游标翻页期间的新变化打乱当前批次复核",
+      "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    }
+  ]
+}

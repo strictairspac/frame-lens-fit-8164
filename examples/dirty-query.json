@@ -1,0 +1,18 @@
+{
+  "text": "light",
+  "store": "north",
+  "coating": "ar",
+  "budget_cents": 45000,
+  "right": {
+    "pd": true,
+    "height": 175,
+    "sphere": -125,
+    "cylinder": -25
+  },
+  "left": {
+    "pd": 310,
+    "height": 168,
+    "sphere": -150,
+    "cylinder": 0
+  }
+}

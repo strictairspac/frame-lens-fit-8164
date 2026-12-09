@@ -1,0 +1,10 @@
+{
+  "command": "count_stock",
+  "expected_generation": 1,
+  "payload": {
+    "sku": "LENS-65",
+    "store": "north",
+    "count_revision": 9,
+    "qty": 1
+  }
+}
